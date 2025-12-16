@@ -1,0 +1,12 @@
+services:
+  pdf2image:
+    build: .
+    container_name: pdf2image
+    volumes:
+      - ./input:/app/input
+      - ./output:/app/output
+    command:
+      - --dpi=150
+      - --quality=75
+      - --watermark=CONFIDENTIAL
+
