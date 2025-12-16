@@ -1,5 +1,6 @@
 services:
   pdf2image:
+    image: pdf2image:latest
     build: .
     container_name: pdf2image
     volumes:
