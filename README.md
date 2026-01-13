@@ -59,16 +59,20 @@ docker run --rm \
   pdf2image:latest \"
   --dpi=150 \
   --quality=75 \
-  --watermark="CONFIDENTIAL"
+  --watermark="CONFIDENTIAL" \
+  --fontsize=72
 ```
 
 ### Parameters
 
 | Option        | Description                         | Default |
 | ------------- | ----------------------------------- | ------- |
-| `--dpi`       | Rendering DPI (100–150 recommended) | `120`   |
+| `--dpi`       | Rendering DPI (100–150 recommended) | `150`   |
 | `--quality`   | JPEG quality (60–85 recommended)    | `75`    |
 | `--watermark` | Watermark text (optional)           | none    |
+| `--fontsize`  | Watermark font size (optional)      | `72`    |
+
+_Note: font size can be from 12 to 300._
 
 ### Without watermark
 
@@ -92,10 +96,12 @@ services:
     volumes:
       - ./input:/app/input
       - ./output:/app/output
+      - ./convert.php:/app/convert.php:ro
     command:
       - --dpi=150
       - --quality=75
       - --watermark=CONFIDENTIAL
+      - --fontsize=72
 ```
 
 Run:

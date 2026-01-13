@@ -16,11 +16,14 @@ $options = getopt('', [
     'watermark::',
     'dpi::',
     'quality::',
+    'fontsize::',
 ]);
 
 $watermark = $options['watermark'] ?? null;
 $dpi       = isset($options['dpi']) ? (int)$options['dpi'] : 150;
 $quality   = isset($options['quality']) ? (int)$options['quality'] : 75;
+$fontsize  = isset($options['fontsize']) ? (int)$options['fontsize'] : 72;
+$fontsize  = max(12, min(300, $fontsize));
 
 if (!is_dir($outputDir)) {
     mkdir($outputDir, 0777, true);
@@ -65,21 +68,37 @@ foreach ($pdfFiles as $pdfFile) {
         $page->setImageCompressionQuality($quality);
         $page->stripImage();
 
-        //  WATERMARK
+        // WATERMARK (TRUE CENTER, ROTATION SAFE)
         if ($watermark) {
+            // ---- detect page brightness ----
+            $sample = clone $page;
+            $sample->resizeImage(50, 50, Imagick::FILTER_GAUSSIAN, 1);
+            $stats = $sample->getImageChannelStatistics();
+            $sample->clear();
+
+            $mean = $stats[Imagick::CHANNEL_RED]['mean'] +
+                $stats[Imagick::CHANNEL_GREEN]['mean'] +
+                $stats[Imagick::CHANNEL_BLUE]['mean'];
+
+            $isDark = $mean < (3 * 32768 / 2);
+
+            echo "isDark: $isDark\n";
+
+            // ---- watermark ----
             $draw = new ImagickDraw();
             $draw->setFont($fontFile);
-            $draw->setFontSize(72);
-            $draw->setFillColor('rgba(0,0,0,0.15)');
+            $draw->setFontSize($fontsize);
             $draw->setTextAntialias(true);
+            $draw->setGravity(Imagick::GRAVITY_CENTER);
 
-            $page->annotateImage(
-                $draw,
-                $page->getImageWidth() / 4,
-                $page->getImageHeight() / 2,
-                -30,
-                $watermark
-            );
+            if ($isDark) {
+                $draw->setFillColor('rgba(255,255,255,0.5)');
+                // $draw->setStrokeColor('rgba(0,0,0,0.3)');
+            } else {
+                $draw->setFillColor('rgba(0,0,0,0.15)');
+            }
+
+            $page->annotateImage($draw, 0, 0, -30, $watermark);
         }
 
         $jpg = "$outputDir/{$name}_page_" . ($i + 1) . '.jpg';
